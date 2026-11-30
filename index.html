@@ -50,13 +50,19 @@
   <div class="wrap stack">
     <p class="eyebrow">01 · 開発プロセスを体験</p>
     <h2>予約アプリが<wbr>できるまで</h2>
-    <p class="lead">工程の見出しをタップすると詳細が切り替わります。スイッチで体制を変えると、関わる人が変わる様子が見えます。</p>
+    <p class="lead">職種名を押すと、その職種が工程ごとにやることと、受け取るもの・渡すものが開きます。スイッチで体制を変えると、関わる人や仕事の中身が変わります。工程の見出しを押すと、下に工程の説明が出ます。</p>
 
     <div class="sim">
       <div class="toggles">
         <label class="sw" for="tgSplit"><input type="checkbox" id="tgSplit" checked> フロントとバックを分業する</label>
         <label class="sw" for="tgShift"><input type="checkbox" id="tgShift"> QAが仕様の段階から参加（シフトレフト）</label>
         <label class="sw" for="tgGate"><input type="checkbox" id="tgGate"> QAがリリース可否を判定する</label>
+      </div>
+      <div class="xlegend">
+        <span><span class="art in" style="--rc:var(--c-pm)"><small>企画から</small>要件定義書</span>受け取るもの（枠線。色は作った職種）</span>
+        <span><span class="art out" style="--rc:var(--c-pm)">要件定義書<small>→ デザイナー</small></span>渡すもの（塗りつぶし。矢印の先が受け取る職種）</span>
+        <span class="xlegend-tip">成果物を押すと、同じ成果物がどこで作られ、どこで使われるかが光ります。</span>
+        <span class="xlegend-btns"><button type="button" class="btn ghost mini" id="openAll">すべて開く</button><button type="button" class="btn ghost mini" id="closeAll">すべて閉じる</button></span>
       </div>
       <div class="lane-scroll"><div class="lanes" id="lanes"></div></div>
       <div class="steptabs" role="tablist" id="tabs"></div>
@@ -289,6 +295,67 @@ function involve(s){
   return m;
 }
 const label={1:"協力",2:"主担当",3:"＋参加",4:"判定",5:"結果報告"};
+// ===== 職種ごとの工程別タスクと成果物 =====
+// 成果物：by は作る職種（fe・be は、フルスタックのときは fs として扱う）
+const ART={
+ req:{n:"要件定義書・仕様書",by:"pm"}, prio:{n:"機能一覧と優先順位",by:"pm"}, accept:{n:"受け入れ条件",by:"pm"},
+ chg:{n:"仕様変更の連絡",by:"pm"}, go:{n:"公開の最終判断",by:"pm",to:"サービスの公開"},
+ flow:{n:"画面遷移図",by:"ds"}, wire:{n:"ワイヤーフレーム",by:"ds"}, ui:{n:"画面デザイン",by:"ds"}, dsys:{n:"デザインのルール",by:"ds"},
+ est:{n:"作業量の見積もり",by:"fe"}, screen:{n:"動く画面",by:"fe"}, fixF:{n:"画面の不具合の修正",by:"fe"},
+ api:{n:"API仕様書",by:"be"}, db:{n:"データ設計（DB設計）",by:"be",to:"自分の次の作業"}, server:{n:"裏側の処理（API）",by:"be"}, env:{n:"テスト環境",by:"be"}, fixB:{n:"裏側の不具合の修正",by:"be"},
+ fix:{n:"不具合の修正",by:"fs"},
+ review:{n:"仕様への指摘",by:"qa"}, dreview:{n:"テストしにくい箇所の指摘",by:"qa"}, plan:{n:"テスト計画書",by:"qa",to:"自分の次の作業"},
+ cases:{n:"テストケース",by:"qa",to:"自分の次の作業"}, bug:{n:"不具合報告",by:"qa"}, result:{n:"テスト結果報告",by:"qa"},
+ known:{n:"残っている不具合の一覧",by:"qa"}, judge:{n:"リリース判定",by:"qa"}
+};
+const RC={pm:"--c-pm",ds:"--c-ds",fe:"--c-fe",be:"--c-be",fs:"--c-fs",qa:"--c-qa"};
+const RSUM={pm:"何をつくるか決め、最後に公開を判断する",ds:"仕様を、使いやすい画面の形にする",fe:"デザインを、実際に動く画面にする",be:"データの保存や計算など、裏側の仕組みを作る",fs:"画面も裏側も、1人でまとめて作る",qa:"仕様どおりか、壊れないかを確かめる"};
+const E=(t,i,o)=>({t,in:i||[],out:o||[]});
+function tasks(s){
+  const T={};
+  T.pm={
+   spec:E(["ユーザーや事業の課題を整理する","作る機能と優先順位を決める","要件定義書・仕様書を書く","「何ができれば完成か」（受け入れ条件）を決める"].concat(s.shift?["QAの指摘を受けて仕様を直す"]:[]),s.shift?["review"]:[],["req","prio","accept"]),
+   design:E(["デザインの方向性を伝える","画面デザインを確認して承認する"],["wire","ui"]),
+   dev:E(["開発中の仕様の質問に答える","進み具合と課題を確認する","仕様の変更が必要か判断して伝える"],["est"],["chg"]),
+   test:E(["受け入れ条件を満たしているか確認する","見つかった不具合を直す順番を決める"],["bug","result"]),
+   release:s.gate?E(["QAの判定を受けて、公開するか最終決定する","利用者へのお知らせを準備する"],["judge","known"],["go"])
+                 :E(["テスト結果と残っている不具合を見て、公開するか決める","利用者へのお知らせを準備する"],["result","known"],["go"])
+  };
+  T.ds={
+   design:E(["要件定義書を読み込む","画面の流れ（画面遷移）を考える","ワイヤーフレーム（画面の骨組み）を作る","画面デザインを仕上げる","色やボタンなどのルールをまとめる"].concat(s.shift?["QAの指摘を受けて画面を直す"]:[]),["req","prio"].concat(s.shift?["dreview"]:[]),["flow","wire","ui","dsys"]),
+   dev:E(["実装中のデザインの質問に答える","できあがった画面の見た目を確認する"],["screen"])
+  };
+  if(s.split){
+    T.fe={
+     design:E(["デザインが実装できるか確認する","画面の作業量を見積もる"],["wire","ui"],["est"]),
+     dev:E(["デザインどおりに画面を組み立てる","入力チェックや画面の動きを作る","APIとつないで予約データを表示する","自分で動作を確かめる（単体テスト）"],["ui","dsys","flow","api","chg"],["screen"]),
+     test:E(["報告された画面の不具合を直す"],["bug"],["fixF"])
+    };
+    T.be={
+     dev:E(["データの持ち方（DB）を設計する","API仕様を決めてフロントエンドと共有する","空席の計算や予約・決済の処理を作る","自分で動作を確かめる（単体テスト）","テスト環境を用意する"],["req","chg"],["db","api","server","env"]),
+     test:E(["報告された裏側の不具合を直す","テストに必要なデータを用意する"],["bug"],["fixB"])
+    };
+  }else{
+    T.fs={
+     design:E(["デザインが実装できるか確認する","画面と裏側の両方の作業量を見積もる"],["req","wire","ui"],["est"]),
+     dev:E(["データの持ち方（DB）を設計する","画面と裏側のやりとり（API）も自分で決める","画面を組み立て、予約・決済の処理を作る","自分で動作を確かめる（単体テスト）","テスト環境を用意する"],["req","ui","dsys","flow","chg"],["db","screen","server","env"]),
+     test:E(["報告された不具合を、画面・裏側の区別なく直す","テストに必要なデータを用意する"],["bug"],["fix"])
+    };
+  }
+  const fixes=s.split?["fixF","fixB"]:["fix"], built=["screen","server","env"];
+  T.qa=s.shift?{
+   spec:E(["仕様書を読んで、抜けや矛盾を指摘する","受け入れ条件を、テストで確かめられる形にする"],["req","accept"],["review"]),
+   design:E(["画面デザインを見て、テストしにくい箇所を伝える","テストの範囲と期間を決める（テスト計画）"],["ui","flow"],["dreview","plan"]),
+   dev:E(["テストケースを作る（テスト設計）","開発者の単体テストに、確かめる観点を伝える"],s.split?["api","db"]:["db"],["cases"]),
+   test:E(["テストを実行する","不具合を報告し、直ったか確かめる","テスト結果をまとめる"],built.concat(fixes),["bug","result"])
+  }:{
+   test:E(["仕様書を読み、テストの範囲と期間を決める（テスト計画）","テストケースを作る（テスト設計）","テストを実行する","不具合を報告し、直ったか確かめる","テスト結果をまとめる"],["req","accept","ui"].concat(built,fixes),["plan","cases","bug","result"])
+  };
+  T.qa.release=s.gate?E(["品質基準を満たしているか判定する","満たしていなければ、公開を止めるよう伝える","残っている不具合を一覧にする"],[],["judge","known"])
+                      :E(["残っている不具合を一覧にして報告する"],[],["known"]);
+  return T;
+}
+const byRole=(id,s)=>{const b=ART[id].by;return !s.split&&(b==="fe"||b==="be")?"fs":b;};
 const D={
  spec:s=>({t:"仕様を考える<wbr>（要件定義）",who:s.shift?["pm","qa"]:["pm"],
   body:"「レストランを予約できるアプリ」を作ると決めたら、まず中身を決めます。席の種類、予約できる時間、キャンセルのルール、満席のときの表示など。決まった内容が仕様書（要件定義書）になります。",
@@ -315,28 +382,49 @@ const D={
   out:["リリース判定資料","既知の不具合リスト"],
   memo:s.gate?"<b>品質ゲート ON：</b>QAが基準を満たさないと判断すれば、リリースを止められます。案件票に「リリース判定」「品質基準の策定」があれば、このタイプの案件の可能性が高いです。":"<b>営業メモ：</b>この体制では、QAはテスト結果を報告するところまでで、公開するかどうかは企画側が決めます。スイッチで「QAがリリース可否を判定する」をONにすると違いが分かります。"})
 };
-const S={split:true,shift:false,gate:false,step:"spec"};
+const S={split:true,shift:false,gate:false,step:"spec",open:new Set(["pm"]),hl:null};
 const lanes=document.getElementById("lanes"),tabs=document.getElementById("tabs"),detail=document.getElementById("detail");
 const rn=k=>k==="fs"?"フルスタック":ROLES.find(r=>r.k===k).n;
 function render(){
-  const m=involve(S);
+  const m=involve(S), T=tasks(S), cons={};
+  Object.entries(T).forEach(([rk,ph])=>Object.values(ph).forEach(c=>c.in.forEach(id=>{(cons[id]=cons[id]||[]);if(!cons[id].includes(rk)&&rk!==byRole(id,S))cons[id].push(rk);})));
   let h='<div class="hd"></div>';
   PH.forEach(p=>h+=`<div class="hd${p.id===S.step?" on":""}" data-step="${p.id}"><span>${p.e}</span><b>${p.n}</b></div>`);
   const bar=v=>v?`<span class="bar${v===1||v===5?" lite":""}${v===3||v===4?" new":""}"><i>${label[v]}</i></span>`:"";
   ROLES.forEach(r=>{
     if(!S.split&&r.k==="be")return;
     const fs=!S.split&&r.k==="fe", k=fs?"fs":r.k, sp=fs?' style="grid-row:span 2"':"";
-    h+=`<div class="rl ${k}"${sp}>${fs?"フルスタック<small>フロント＋バックを<wbr>同じ人が担当</small>":r.n}</div>`;
-    PH.forEach(p=>{h+=`<div class="cell ${k}"${sp}>${bar((m[k]||{})[p.id])}</div>`;});
+    const op=S.open.has(k);
+    h+=`<div class="rl ${k}${op?" open":""}"${sp}><button type="button" class="rl-btn" data-role="${k}" aria-expanded="${op}"><span class="rl-ic" aria-hidden="true">▸</span><span>${fs?"フルスタック":r.n}${fs?"<small>フロント＋バックを<wbr>同じ人が担当</small>":""}</span></button></div>`;
+    PH.forEach(p=>{h+=`<div class="cell ${k}${op?" open":""}"${sp}>${bar((m[k]||{})[p.id])}</div>`;});
+    if(op){
+      h+=`<div class="xd-lab ${k}"><b>この職種の仕事</b><span>${RSUM[k]}</span></div>`;
+      PH.forEach(p=>{const c=(T[k]||{})[p.id]||E([]);
+        h+=`<div class="xd ${k}">${c.t.length?`<ul class="xt">${c.t.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="xnone">この工程では担当なし</p>`}
+        ${c.in.length?`<div class="xio"><span class="xh">受け取る</span>${c.in.map(id=>{const b=byRole(id,S);return `<button type="button" class="art in" data-art="${id}" style="--rc:var(${RC[b]})"><small>${rn(b)}から</small>${ART[id].n}</button>`;}).join("")}</div>`:""}
+        ${c.out.length?`<div class="xio"><span class="xh">渡す</span>${c.out.map(id=>{const to=cons[id]||[];return `<button type="button" class="art out" data-art="${id}" style="--rc:var(${RC[k]})">${ART[id].n}${to.length?`<small>→ ${to.map(rn).join("・")}</small>`:ART[id].to?`<small>→ ${ART[id].to}</small>`:""}</button>`;}).join("")}</div>`:""}</div>`;});
+    }
   });
   lanes.innerHTML=h;
+  lanes.classList.toggle("wide",S.open.size>0);
+  applyHl();
   tabs.innerHTML=PH.map((p,i)=>`<button role="tab" id="tab-${p.id}" aria-selected="${p.id===S.step}" data-step="${p.id}">${i+1}. ${p.n}</button>`).join("");
   const d=D[S.step](S);
   const who=[...new Set(d.who.map(k=>!S.split&&(k==="fe"||k==="be")?"fs":k))];
   detail.innerHTML=`<div><h3>${d.t}</h3><div class="who">${who.map(k=>`<span class="chip ${k}">${rn(k)}</span>`).join("")}</div><p>${d.body}</p></div>
   <div class="stack" style="gap:12px"><div class="box"><span class="k">この工程でできるもの</span><ul class="clean">${d.out.map(o=>`<li>${o}</li>`).join("")}</ul></div><div class="memo">${d.memo}</div></div>`;
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){S.step=t.dataset.step;render();}});
+function applyHl(){
+  lanes.classList.toggle("hl-on",!!S.hl);
+  lanes.querySelectorAll(".art").forEach(a=>a.classList.toggle("hl",a.dataset.art===S.hl));
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-step]");if(t){S.step=t.dataset.step;render();return;}
+  const r=e.target.closest("[data-role]");if(r){const k=r.dataset.role;S.open.has(k)?S.open.delete(k):S.open.add(k);render();return;}
+  const a=e.target.closest(".art[data-art]");if(a&&lanes.contains(a)){S.hl=S.hl===a.dataset.art?null:a.dataset.art;applyHl();return;}
+});
+document.getElementById("openAll").addEventListener("click",()=>{["pm","ds","fe","be","fs","qa"].forEach(k=>S.open.add(k));render();});
+document.getElementById("closeAll").addEventListener("click",()=>{S.open.clear();S.hl=null;render();});
 [["tgSplit","split"],["tgShift","shift"],["tgGate","gate"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{S[k]=e.target.checked;render();}));
 render();
 
