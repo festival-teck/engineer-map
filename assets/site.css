@@ -320,3 +320,20 @@ details.tech summary b{font-size:.95rem}
 .xlegend .art{width:auto;cursor:default}
 .xlegend-btns{margin-left:auto;gap:6px}
 @media (max-width:760px){.xlegend-btns{margin-left:0}}
+
+/* ===== 02 スキル早見表 ===== */
+.sk-tbl td{font-size:.88rem}
+.sk-tbl td.sk-do{font-weight:700;width:32%}
+.sk-tbl td:nth-child(2){width:38%}
+.sk-grp td{background:var(--soft);padding-block:8px;border-bottom:1px solid var(--line)}
+.sk-row.pm td:first-child{box-shadow:inset 4px 0 0 var(--c-pm)}.sk-row.ds td:first-child{box-shadow:inset 4px 0 0 var(--c-ds)}
+.sk-row.fe td:first-child{box-shadow:inset 4px 0 0 var(--c-fe)}.sk-row.be td:first-child{box-shadow:inset 4px 0 0 var(--c-be)}
+.sk-row.qa td:first-child{box-shadow:inset 4px 0 0 var(--c-qa)}
+.sk-opt{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:700;color:var(--muted);border:1px dashed var(--muted);border-radius:999px;padding:0 7px;vertical-align:middle}
+.sk-kws{display:flex;flex-wrap:wrap;gap:4px}
+.sk-kw{font-size:.76rem;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.sk-link{font-size:.76rem;font-weight:700;color:var(--accent);text-decoration:none;margin-top:4px}
+.sk-link:hover{text-decoration:underline}
+.sk-row td{color:var(--ink)}
+.sk-row td:nth-child(2){color:var(--muted)}
+.sk-row .sk-kw{color:var(--ink)}

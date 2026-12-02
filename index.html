@@ -71,9 +71,23 @@
   </div>
 </section>
 
+<section id="skills">
+  <div class="wrap stack">
+    <p class="eyebrow">02 · スキル早見表</p>
+    <h2>この仕事をするから、<wbr>このスキルが<wbr>必要になる</h2>
+    <p class="lead">01の表で各職種が担当している仕事と、その仕事に必要なスキルを並べました。右端は、案件票でそのスキルがどんな言葉で書かれやすいかです。「体制による」の印がある行は、現場によって担当しないこともある仕事です。</p>
+    <div class="filter" id="skillFilter"></div>
+    <div class="tbl-wrap"><table class="sk-tbl">
+      <thead><tr><th>やること</th><th>必要なスキル</th><th>案件票での書かれ方</th></tr></thead>
+      <tbody id="skillBody"></tbody>
+    </table></div>
+    <p class="legend">フルスタックの案件では、フロントエンドとバックエンドの両方のスキルが求められます。どちらの比重が大きいかで、重視される経験が変わります。</p>
+  </div>
+</section>
+
 <section>
   <div class="wrap stack">
-    <p class="eyebrow">02 · 体制のパターン</p>
+    <p class="eyebrow">03 · 体制のパターン</p>
     <h2>フロントとバックは、<wbr>分かれている<wbr>現場も、<wbr>一緒の<wbr>現場もある</h2>
     <p class="lead">分けるか一体にするかは規模と要件で決まり、いつでも分業が正解ではありません。案件票の職種名だけでは判別できないので、使う技術で見分けます。</p>
     <div class="pats">
@@ -125,7 +139,7 @@
 
 <section>
   <div class="wrap stack">
-    <p class="eyebrow">03 · QAのこと</p>
+    <p class="eyebrow">04 · QAのこと</p>
     <h2>「テスト」と<wbr>書いてあっても、<wbr>仕事の中身は<wbr>さまざま</h2>
     <p class="lead">一般にテスターは「仕様どおり動くかを確かめて不具合を報告する人」、QAエンジニアは「何をどれだけテストするかを決め、開発プロセス全体の品質を管理する人」と整理されます。ただし会社ごとに定義が揺れていて、境目はあいまいです。</p>
     <div class="qa-grid">
@@ -189,7 +203,7 @@
 
 <section>
   <div class="wrap stack">
-    <p class="eyebrow">04 · 案件票チェック</p>
+    <p class="eyebrow">05 · 案件票チェック</p>
     <h2>このキーワードが<wbr>あったら、<wbr>この職種</h2>
     <p class="lead">案件票のキーワードから想定される職種をまとめました。判断に迷うときは、右列の質問をクライアントへの確認にお使いください。実際の現場では職種の境目がはっきりしていないため、1つのキーワードが複数の職種にまたがることがよくあります。</p>
     <p class="legend">（　）内は、現場によって同じ仕事を担当することが多い職種です。</p>
@@ -208,7 +222,7 @@
 
 <section id="check">
   <div class="wrap stack">
-    <p class="eyebrow">05 · 募集要項チェック</p>
+    <p class="eyebrow">06 · 募集要項チェック</p>
     <h2>募集要項から、<wbr>確認したいことを<wbr>洗い出す</h2>
     <div class="cta">
       <div class="stack" style="gap:8px">
@@ -221,7 +235,7 @@
 
 <section>
   <div class="wrap stack">
-    <p class="eyebrow">06 · ミニ用語集</p>
+    <p class="eyebrow">07 · ミニ用語集</p>
     <h2>よく出る<wbr>言葉</h2>
     <dl class="gl">
       <div><dt>要件定義</dt><dd>「何をつくるか」を決める最初の工程。基本設計などとあわせて「上流工程」と呼ばれる</dd></div>
@@ -383,7 +397,7 @@ function render(){
     h+=`<div class="rl ${k}${op?" open":""}"${sp}><button type="button" class="rl-btn" data-role="${k}" aria-expanded="${op}"><span class="rl-ic" aria-hidden="true">▸</span><span>${fs?"フルスタック":r.n}${fs?"<small>フロント＋バックを<wbr>同じ人が担当</small>":""}</span></button></div>`;
     PH.forEach(p=>{h+=`<div class="cell ${k}${op?" open":""}"${sp}>${bar((m[k]||{})[p.id])}</div>`;});
     if(op){
-      h+=`<div class="xd-lab ${k}"><b>この職種の仕事</b><span>${RSUM[k]}</span></div>`;
+      h+=`<div class="xd-lab ${k}"><b>この職種の仕事</b><span>${RSUM[k]}</span><a class="sk-link" href="#skills" data-skill="${k==="fs"?"fe":k}">必要なスキルを見る →</a></div>`;
       PH.forEach(p=>{const c=(T[k]||{})[p.id]||E([]);
         h+=`<div class="xd ${k}">${c.t.length?`<ul class="xt">${c.t.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="xnone">この工程では担当なし</p>`}
         ${c.in.length?`<div class="xio"><span class="xh">受け取る</span>${c.in.map(id=>{const b=byRole(id,S);return `<button type="button" class="art in" data-art="${id}" style="--rc:var(${RC[b]})"><small>${rn(b)}から</small>${ART[id].n}</button>`;}).join("")}</div>`:""}
@@ -412,6 +426,52 @@ document.getElementById("openAll").addEventListener("click",()=>{["pm","ds","fe"
 document.getElementById("closeAll").addEventListener("click",()=>{S.open.clear();S.hl=null;render();});
 [["tgSplit","split"],["tgShift","shift"],["tgGate","gate"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{S[k]=e.target.checked;render();}));
 render();
+
+// ===== 02 スキル早見表 =====
+// [職種, やること, 必要なスキル, 案件票での書かれ方, 体制による]
+const SK=[
+ ["pm","ユーザーや事業の課題を整理し、作る機能と優先順位を決める","課題を分析して、何から作るかを決める力（ユーザー調査・数字の分析の基礎）",["プロダクトマネジメント","KPI設計","ユーザーインタビュー"]],
+ ["pm","要件定義書・仕様書を書く","やりたいことを、誰が読んでも同じ意味になる文章や図に整理する力",["要件定義","仕様策定","PRD"]],
+ ["pm","「何ができれば完成か」（受け入れ条件）を決める","完成の基準を、確かめられる形で具体的に決める力",["受け入れ条件","受入基準"]],
+ ["pm","開発中の質問に答え、仕様の変更を判断する","関係者との調整力。エンジニアと話せる程度のITの基礎知識",["ステークホルダー調整","スクラム","PO経験"]],
+ ["pm","テスト結果を見て、公開するか決める","不具合の重さや影響を見て、リスクを判断する力",["リリース判断","プロダクトオーナー"]],
+ ["ds","ワイヤーフレーム（画面の骨組み）を作る","何をどこに置けば使いやすいかを考える力（情報設計・UXの考え方）",["UI/UX","ワイヤーフレーム","情報設計"]],
+ ["ds","画面デザインを仕上げる","デザインツールの操作と、見た目で伝える表現力",["Figma","Adobe XD","Photoshop"]],
+ ["ds","色やボタンなどのルールをまとめる","画面全体で見た目をそろえる仕組みを作る力",["デザインシステム","コンポーネント設計"]],
+ ["ds","実装中の質問に答え、できた画面を確認する","エンジニアと話せる程度の実装の知識",["HTML/CSS","エンジニアとの協業"]],
+ ["fe","仕様書とデザインを読み、作業量を見積もる","作る前に、実装の手順と難しさを見通す力",["工数見積もり","設計"]],
+ ["fe","デザインどおりに画面を組み立てる","HTML/CSSと、画面を部品に分けて作る開発の枠組み",["React","Vue.js","Next.js","TypeScript"]],
+ ["fe","入力チェックや画面の動きを作る","JavaScript / TypeScriptで、画面の動きや状態を管理する力",["JavaScript","TypeScript","状態管理"]],
+ ["fe","APIとつないでデータを表示する","画面と裏側がデータをやりとりする仕組み（API）の理解",["API連携","REST API","GraphQL"]],
+ ["fe","自分で動作を確かめる（単体テスト）","動作を確かめるテストコードを書く力",["Jest","Vitest","単体テスト"]],
+ ["be","仕様書を読み、裏側の作業量を見積もる","データや処理の量から、作る手順と難しさを見通す力",["工数見積もり","基本設計"]],
+ ["be","データの持ち方（DB）を設計する","データベースの設計と、データを操作する言葉（SQL）",["DB設計","MySQL","PostgreSQL","SQL"]],
+ ["be","API仕様を決めて、フロントエンドと共有する","画面とのデータの受け渡しの形を決める力（API設計）",["API設計","REST API","OpenAPI"]],
+ ["be","予約・決済などの処理を作る","サーバーサイドの言語と開発の枠組み。外部サービスとつなぐ知識",["Java","Go","PHP","Ruby","Python","Spring Boot","Laravel","Rails"]],
+ ["be","テスト環境を用意する","クラウドやコンテナでアプリを動かす基礎知識",["AWS","Docker","CI/CD"]],
+ ["be","自分で動作を確かめる（単体テスト）","動作を確かめるテストコードを書く力",["JUnit","pytest","単体テスト"]],
+ ["qa","仕様書を読んで、抜けや矛盾を指摘する","仕様を読み解き、起こりうるケースを論理的に洗い出す力",["仕様レビュー","要件定義から参画","上流工程"],1],
+ ["qa","テストの範囲と期間を決める（テスト計画）","どこに不具合が出やすいかを見極めて、限られた時間に配分する力",["テスト計画","テスト戦略"]],
+ ["qa","テストケースを作る（テスト設計）","テスト技法（境界値分析・同値分割・デシジョンテーブルなど）",["テスト設計","テスト技法","JSTQB"]],
+ ["qa","テストを実行し、不具合を報告する","再現手順を正確に書く力。不具合管理ツールの操作",["テスト実施","JIRA","Backlog"]],
+ ["qa","テスト結果をまとめ、公開してよいか判定する","品質を数字で説明する力と、品質基準を作る力",["品質分析","メトリクス","リリース判定"],1],
+ ["qa","テストを自動で動かす仕組みを作る","プログラミングと、自動テストのツールの知識",["テスト自動化","Playwright","Selenium","SET / SDET"],1]
+];
+const SKN={pm:"企画（PdM/PO）",ds:"デザイナー",fe:"フロントエンド",be:"バックエンド",qa:"QA"};
+let skF="all";
+const skFilter=document.getElementById("skillFilter"),skBody=document.getElementById("skillBody");
+function renderSkills(){
+  skFilter.innerHTML=[["all","すべて"]].concat(Object.entries(SKN)).map(([k,n])=>`<button type="button" data-sf="${k}" aria-pressed="${skF===k}">${n}</button>`).join("");
+  let h="";
+  Object.keys(SKN).filter(k=>skF==="all"||skF===k).forEach(k=>{
+    h+=`<tr class="sk-grp ${k}"><td colspan="3"><span class="chip ${k}">${SKN[k]}</span></td></tr>`;
+    SK.filter(r=>r[0]===k).forEach(r=>{h+=`<tr class="sk-row ${k}"><td class="sk-do">${r[1]}${r[4]?'<span class="sk-opt">体制による</span>':""}</td><td>${r[2]}</td><td><span class="sk-kws">${r[3].map(w=>`<span class="sk-kw">${w}</span>`).join("")}</span></td></tr>`;});
+  });
+  skBody.innerHTML=h;
+}
+skFilter.addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(b){skF=b.dataset.sf;renderSkills();}});
+document.addEventListener("click",e=>{const l=e.target.closest("[data-skill]");if(l){skF=l.dataset.skill in SKN?l.dataset.skill:"all";renderSkills();}});
+renderSkills();
 
 // [分類, キーワード, 職種, (含まれやすい職種), 補足, [質問...]]
 const CH=[
